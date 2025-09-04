@@ -1,0 +1,55 @@
+# Go Rate Limiter API (Redis-based)
+
+A simple and flexible **rate limiting middleware and API** built in Go using Redis.  
+Supports both internal use via middleware and external use via HTTP endpoints.
+
+---
+
+## 🚀 Features
+
+- ✅ Fixed window rate limiting (with Redis)
+- ✅ Supports custom keys via `X-Rate-Limit-Key` header
+- ✅ Falls back to client IP if no header is provided
+- ✅ Reusable middleware (`.Middleware`) for route protection
+- ✅ Exposed HTTP endpoint (`/check-rate`) for external apps to call
+- ✅ JSON responses with appropriate HTTP status codes
+- ✅ Built with [Go](https://golang.org), [Chi](https://github.com/go-chi/chi), and [Redis](https://redis.io)
+
+---
+
+## 🛠️ Setup Instructions
+
+### 1. Clone the project
+
+```bash
+git clone https://github.com/your-username/go-rate-limiter.git
+cd go-rate-limiter
+
+go mod tidy
+
+- export variables
+
+export REDIS_ADDR=localhost:6379
+export REDIS_PASSWORD=
+export REDIS_DB=0
+
+### Make sure Redis is running locally or update the REDIS_ADDR accordingly.
+
+go run cmd/server/main.go  ### - Default server will listen on :8085.
+```
+
+### 🧪 Testing the Endpoints
+
+- ✅ Internal Middleware-Protected Endpoints
+
+```bash
+curl http://localhost:8085/public
+curl http://localhost:8085/expensive
+curl http://localhost:8085/critical
+```
+
+✅ External Rate Check API
+
+```bash
+curl "http://localhost:8085/check-rate?key=my-api-user&limit=5&window=60"
+```
