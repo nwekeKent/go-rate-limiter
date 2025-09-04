@@ -1,4 +1,4 @@
-module github.com/nwekekent/go-rate-limiter
+module github.com/nwekeKent/go-rate-limiter
 
 go 1.23.4
 

@@ -3,13 +3,11 @@ package limiter
 import (
 	"context"
 	"fmt"
-	"net" // For potential IP fallback
+	"net"
 	"net/http"
-	"strings" // For trimming whitespace
+	"strings"
 	"time"
 )
-
-// ... (rateLimitScript and RedisRateLimiter struct remain the same) ...
 
 // Define a header name that consumers can use to pass their custom key.
 const CustomKeyHeader = "X-Rate-Limit-Key"
@@ -18,7 +16,7 @@ const CustomKeyHeader = "X-Rate-Limit-Key"
 // It prioritizes a custom key from a header, falling back to IP if necessary.
 func (rl *RedisRateLimiter) Middleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		ctx := r.Context() // Use the request's context for tracing and cancellation
+		ctx := r.Context()
 
 		// Try to get the key from our custom header
 		keyIdentifier := r.Header.Get(CustomKeyHeader)
@@ -34,7 +32,6 @@ func (rl *RedisRateLimiter) Middleware(next http.Handler) http.Handler {
 			keyIdentifier = ip // Use the IP as the key
 		}
 
-		// Now use the core CheckRate function with the determined key.
 		allowed, err := rl.CheckRate(ctx, keyIdentifier)
 		if err != nil {
 			// Fail open: Log the error and allow the request to proceed.
@@ -62,7 +59,7 @@ func (rl *RedisRateLimiter) CheckRate(ctx context.Context, keyIdentifier string)
 	}
 
 	windowKeyUnix := time.Now().Truncate(rl.window).Unix()
-	// Use fmt.Sprintf for correct conversion of int64 to string for the Redis key.
+
 	redisKey := fmt.Sprintf("ratelimit:%s:%d", keyIdentifier, windowKeyUnix)
 
 	result, err := rl.client.Eval(ctx, rateLimitScript, []string{redisKey}, rl.limit, int64(rl.window.Seconds())).Result()
