@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-// Define a header name that consumers can use to pass their custom key.
+// header name that consumers can use to pass their custom key.
 const CustomKeyHeader = "X-Rate-Limit-Key"
 
 // Middleware is an HTTP middleware that applies rate limiting.
